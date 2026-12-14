@@ -1777,6 +1777,49 @@ button.lamp:hover { transform: translateY(-1px); }
 .auth-card .btn-primary:disabled { opacity: 0.55; cursor: progress; }
 .auth-card #auth-message { margin: 18px 0 0; font-size: 14px; color: var(--text-dim); }
 
+/* Aurora přihlášení – scénu kreslí js/aurora-login.js, --aurora nese aktuální barvu záře. */
+#aurora-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; display: block; }
+.auth-gate.aurora { --aurora: 70, 230, 205; transition: opacity 0.75s ease; }
+.auth-gate.aurora > .auth-card, .auth-gate.aurora > .aurora-welcome { grid-area: 1 / 1; }
+.auth-gate.aurora .auth-card {
+  background: linear-gradient(180deg, rgba(22, 32, 62, 0.42), rgba(6, 10, 24, 0.6));
+  border-color: rgba(var(--aurora), 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 70px -20px rgba(var(--aurora), 0.6), 0 50px 120px -30px rgba(0, 0, 0, 0.85);
+  transition: border-color 0.4s, box-shadow 0.4s, opacity 0.7s var(--ease), transform 0.7s var(--ease), filter 0.7s var(--ease);
+}
+.auth-gate.aurora .auth-icon { color: rgb(var(--aurora)); box-shadow: 0 0 36px -4px rgba(var(--aurora), 0.45); }
+.auth-gate.aurora .auth-card input:focus { border-color: rgba(var(--aurora), 0.85); box-shadow: 0 0 0 3px rgba(var(--aurora), 0.22), 0 0 22px -6px rgba(var(--aurora), 0.7); }
+.auth-gate.aurora .auth-card .btn-primary,
+.auth-gate.aurora .auth-card .btn-primary:hover {
+  color: #04121a;
+  border-color: rgba(200, 255, 240, 0.7);
+  background: linear-gradient(100deg, #4ff0c2, #79b8ff 52%, #c98bff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 30px -8px rgba(var(--aurora), 0.75);
+}
+.auth-gate.aurora .auth-card .btn-primary:hover { filter: brightness(1.08); }
+.auth-gate.storm .auth-card { border-color: rgba(255, 84, 104, 0.7); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 80px -16px rgba(255, 84, 104, 0.75), 0 50px 120px -30px rgba(0, 0, 0, 0.85); }
+.auth-gate.storm #auth-message { color: #ff8a96; }
+.auth-gate.storm .auth-card input { border-color: rgba(255, 84, 104, 0.55); }
+.auth-gate.flooding .auth-card { opacity: 0; transform: translateY(-26px) scale(0.96); filter: blur(10px) brightness(1.7); pointer-events: none; }
+.auth-gate.aurora-out { opacity: 0; }
+
+.aurora-welcome { text-align: center; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity 0.9s var(--ease) 0.35s, transform 0.9s var(--ease) 0.35s; }
+.aurora-welcome h2 { font-size: clamp(38px, 6.5vw, 72px); letter-spacing: 0.5px; text-shadow: 0 0 40px rgba(var(--aurora), 0.75), 0 2px 18px rgba(0, 0, 0, 0.6); }
+.aurora-welcome p { margin-top: 6px; color: var(--text-soft); font-size: 16px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7); }
+.auth-gate.flooding .aurora-welcome { opacity: 1; transform: none; }
+
+@keyframes auroraForm {
+  0%   { opacity: 0; transform: translateY(18px) scale(0.92); filter: blur(18px) brightness(2.4) saturate(1.8); clip-path: inset(48% 0 48% 0 round 28px); }
+  55%  { opacity: 1; filter: blur(3px) brightness(1.5) saturate(1.4); clip-path: inset(0 0 0 0 round 28px); }
+  100% { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0 round 28px); }
+}
+@keyframes auroraShake {
+  10%, 90% { translate: -2px 0; }
+  20%, 80% { translate: 4px 0; }
+  30%, 50%, 70% { translate: -9px 0; }
+  40%, 60% { translate: 9px 0; }
+}
+
 /* ------------------------------- Pohyb -------------------------------- */
 
 @keyframes riseIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
@@ -1803,6 +1846,10 @@ button.lamp:hover { transform: translateY(-1px); }
   .dash-grid > #workspace { animation-delay: 0.22s; }
   .dash-grid > .due-panel { animation-delay: 0.32s; }
   .auth-card { animation: riseIn 0.9s var(--ease) both; }
+  /* Karta se nejdřív složí ze světla záře; po složení animaci uvolní, aby šla zatřást. */
+  .auth-gate.aurora .auth-card { animation: auroraForm 1.5s var(--ease) 0.55s both; }
+  .auth-gate.aurora .auth-card.formed { animation: none; }
+  .auth-gate.aurora .auth-card.formed.shake { animation: auroraShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
   .app-mark, .auth-icon { animation: glowPulse 4.5s ease-in-out infinite; }
   .empty-hero > i { animation: floaty 5s ease-in-out infinite; }
 

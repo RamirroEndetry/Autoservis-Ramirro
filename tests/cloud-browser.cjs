@@ -86,7 +86,14 @@ let base;
     assert.match(await a.page.locator('#sync-status').innerText(),/Nepodařilo/);
     assert.equal(remote.payload.services.length,2);
     await a.page.reload();assert.equal(await a.page.locator('#private-app').isVisible(),false);
-    rejectNetwork=false;await a.page.reload();await a.page.locator('#private-app').waitFor({state:'visible'});
+    // A reload never signs in on its own: the e-mail is remembered, the password must be typed again.
+    rejectNetwork=false;await a.page.reload();
+    assert.equal(await a.page.locator('#login-email').inputValue(),user.email);
+    assert.equal(await a.page.locator('#login-password').inputValue(),'');
+    assert.equal(await a.page.evaluate(()=>Object.keys(localStorage).some(k=>/^sb-.+-auth-token/.test(k))),false);
+    await a.page.waitForTimeout(1000);assert.equal(await a.page.locator('#private-app').isVisible(),false);
+    await a.page.locator('#login-password').fill('synthetic-test-password');await a.page.locator('#login-submit').click();
+    await a.page.locator('#private-app').waitFor({state:'visible'});
     await a.page.waitForFunction(()=>!CloudGarage.busy&&!CloudGarage.dirty());
     assert.equal(remote.payload.services.length,3);
     await b.page.evaluate(()=>CloudGarage.sync());

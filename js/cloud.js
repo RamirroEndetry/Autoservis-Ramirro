@@ -13,15 +13,20 @@ const CloudGarage = {
     this.el('private-app').hidden = true;
     this.el('auth-message').textContent = message;
   },
+  emailKey:'autoservis_login_email',
   async boot() {
     this.bind();
+    // Sign-in is never remembered: drop tokens older versions stored and only prefill the e-mail.
+    try { Object.keys(localStorage).filter(k => /^sb-.+-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+    const remembered = (() => { try { return localStorage.getItem(this.emailKey) || ''; } catch (_) { return ''; } })();
+    if (remembered) { this.el('login-email').value = remembered; this.el('login-password').focus(); }
     if (!window.supabase || !window.CLOUD_CONFIG) { this.gate('Přihlašování se nenačetlo. Obnovte stránku.'); return; }
     if (!navigator.locks) { this.gate('Použijte aktuální prohlížeč a zabezpečenou adresu HTTPS.'); return; }
     // One writer per browser profile; separate devices use optimistic revisions in SQL.
     navigator.locks.request('autoservis-cloud-ui', {ifAvailable:true}, async lock => {
       if (!lock) { this.gate('Aplikace je otevřená v jiné kartě. Zavřete ji a obnovte tuto stránku.'); return; }
       this.client = window.supabase.createClient(CLOUD_CONFIG.url,CLOUD_CONFIG.key, {
-        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+        auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:true},
         global:{fetch:(url,options={}) => fetch(url,{...options,signal:options.signal || AbortSignal.timeout(20000)})}
       });
       this.client.auth.onAuthStateChange((event) => {
@@ -84,6 +89,7 @@ const CloudGarage = {
       this.wrapped=true;
     }
     if (!this.started) { App.init(); this.started = true; }
+    if (typeof AuroraLogin !== 'undefined' && AuroraLogin) await AuroraLogin.settle(); // Let the aurora flood finish first.
     this.el('auth-gate').hidden = true;
     this.el('private-app').hidden = false;
     this.el('account-label').textContent = this.user.email;
@@ -207,8 +213,13 @@ const CloudGarage = {
         const {error}=await this.client.auth.signInWithPassword({email:this.el('login-email').value.trim(),password:this.el('login-password').value});
         this.el('login-password').value='';
         if(error) throw error;
+        try { localStorage.setItem(this.emailKey,this.el('login-email').value.trim()); } catch (_) {}
+        if (typeof AuroraLogin !== 'undefined' && AuroraLogin) AuroraLogin.flood();
         await this.open();
-      } catch (_) { this.gate('Přihlášení nebo načtení garáže se nezdařilo. Zkontrolujte e-mail, heslo a připojení.'); }
+      } catch (_) {
+        this.gate('Přihlášení nebo načtení garáže se nezdařilo. Zkontrolujte e-mail, heslo a připojení.');
+        if (typeof AuroraLogin !== 'undefined' && AuroraLogin) AuroraLogin.storm();
+      }
       finally {this.el('login-submit').disabled=false;}
     });
     action('forgot-password',async()=>{
