@@ -1168,6 +1168,7 @@ class App {
     this.bindSettings();
     ClientBook.init();
     LoanBook.init();
+    MedicineBook.init();
     Background.start();
     this.render();
     this.reminderDay = Utils.today();
@@ -1192,6 +1193,7 @@ class App {
     document.getElementById("garage-btn-label").textContent = "Garáž (" + vehicles.length + ")";
     ClientBook.render();
     LoanBook.render();
+    MedicineBook.render();
 
     const hasVehicle = !!this.vehicle;
     document.getElementById("no-vehicle-state").hidden = hasVehicle;
@@ -1435,6 +1437,7 @@ class App {
     const today = Utils.today();
     if (today === this.reminderDay || document.hidden || document.getElementById('private-app').hidden) return;
     this.reminderDay = today;
+    MedicineBook.render();
     if (!this.vehicle) return;
     this.renderStkStatus();
     this.renderAlerts();

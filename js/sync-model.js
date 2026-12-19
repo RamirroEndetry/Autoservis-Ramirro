@@ -1,4 +1,5 @@
 /* Pure three-way merge: preserve unrelated edits, never silently resolve conflicts. */
+const SyncMedicineModel = typeof module !== 'undefined' ? require('./medicine-model.js') : MedicineModel;
 const GarageSync = {
   clone(value) { return JSON.parse(JSON.stringify(value)); },
   canonical(value) {
@@ -30,6 +31,7 @@ const GarageSync = {
         if (paid > loan.amountCents) throw new Error('Splátky převyšují půjčku.');
       }
     }
+    if (data.settings.medicines !== undefined) SyncMedicineModel.validate(data.settings.medicines);
     const vehicles = new Set(data.vehicles.map(v => v.id));
     if (data.settings.clients !== undefined) {
       if (!Array.isArray(data.settings.clients)) throw new Error('Neplatný seznam klientů.');
@@ -58,7 +60,7 @@ const GarageSync = {
       }
     }
     for (const key of new Set([base,local,remote].flatMap(d => Object.keys(d.settings)))) {
-      if (key === 'clients' || key === 'loans') {
+      if (key === 'clients' || key === 'loans' || key === 'medicines') {
         const maps = [base,local,remote].map(d => new Map((d.settings[key] || []).map(c => [c.id,c])));
         result.settings[key] = [];
         for (const id of new Set(maps.flatMap(m => [...m.keys()]))) {

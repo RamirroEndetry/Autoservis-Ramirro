@@ -1886,3 +1886,23 @@ button.lamp:hover { transform: translateY(-1px); }
   body { background: #fff; }
   #hero-title { color: #000; background: none; }
 }
+
+/* Prášky – vychází z rozvržení deníku půjček */
+.medicine-badge { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; margin-left:8px; padding:0 6px; border-radius:10px; background:var(--danger); color:#fff; font-size:12px; font-weight:700; }
+.medicine-badge[hidden] { display:none; }
+.medicine-soon { color:var(--warn); background:var(--warn-soft); }
+.medicine-card .medicine-forecast { color:var(--text); }
+.medicine-refill { display:flex; flex-direction:row; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-top:14px; }
+.medicine-refill .btn { margin-bottom:5px; }
+.medicine-refill label { max-width:150px; }.medicine-refill .form-control { margin-bottom:0; }
+#medicine-form .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; align-items:end; }
+.medicine-jump { display:none; }
+@media(max-width:760px) { .loan-layout > #medicine-form { grid-row:auto; }.medicine-jump { display:inline-flex; } }
+.medicine-warn { max-width:200px; margin-top:20px; }
+.medicine-name { position:relative; }
+.medicine-results { position:absolute; z-index:5; left:0; right:0; top:100%; max-height:300px; overflow-y:auto; background:#141b36; border:1px solid var(--border); border-radius:var(--r-md); box-shadow:0 12px 30px rgba(0,0,0,.45); }
+.medicine-results[hidden] { display:none; }
+.medicine-results button { display:flex; justify-content:space-between; gap:12px; width:100%; min-height:44px; padding:10px 14px; background:none; border:0; border-bottom:1px solid var(--border); color:var(--text); text-align:left; cursor:pointer; font:inherit; font-size:14px; }
+.medicine-results button:hover,.medicine-results button:focus-visible { background:var(--panel); }
+.medicine-results span,.medicine-results p { color:var(--text-soft); font-size:12px; }.medicine-results p { padding:12px 14px; margin:0; }
+.medicine-preview { padding:12px 14px; margin:12px 0; border:1px solid var(--border); border-radius:var(--r-md); color:var(--text); }

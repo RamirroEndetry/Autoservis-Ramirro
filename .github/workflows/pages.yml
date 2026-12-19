@@ -27,6 +27,7 @@ jobs:
           node --check js/pdf.js
           node --check js/cloud.js
           node tests/sync-model.cjs
+          node tests/medicine-model.cjs
           node tests/catalogue.cjs
           node tests/ford-catalogue.cjs
           node tests/engine-catalogue.cjs

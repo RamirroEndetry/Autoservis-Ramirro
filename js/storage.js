@@ -350,7 +350,7 @@ class VehicleStorage {
 
     if (parsed.settings) {
       const settings = {...parsed.settings};
-      for (const key of ['clients', 'loans']) {
+      for (const key of ['clients', 'loans', 'medicines']) {
         if (mode === 'merge') {
           const current = this.getSettings()[key] || [];
           const ids = new Set(current.map(c => c.id));

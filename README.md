@@ -99,3 +99,13 @@ Přijaté splátky zapisujte jednotlivě s datem, způsobem a poznámkou. Eviden
 Půjčky jsou součástí settings.loans, soukromé synchronizace a JSON záloh. Změny různých půjček se slučují podle ID; souběžná změna stejné půjčky včetně splátek vyvolá konflikt. Není potřeba měnit databázové schéma. Filtr po splatnosti je upozornění při otevření deníku, neposílá zprávy ani push oznámení.
 
 Kontrola: `node tests/loans.cjs` (Playwright + Edge) ověřuje formulář, haléře, splátky, nezávislé dekódování QR, soukromé poznámky, zálohy, konflikty synchronizace a mobilní šířku.
+
+## Prášky
+
+Tlačítko **Prášky** v horní liště ukazuje, kolik kusů léku zbývá a kdy dojde. Název vyberte ze seznamu SÚKL nebo zadejte ručně (doplňky stravy v seznamu nejsou). Dávkuje se počtem dávek denně, kusy na dávku po čtvrtinách a intervalem ve dnech. Zásoba se odečítá sama; „zbývá“ je stav před dnešní dávkou. Nové balení se přičte ke zbytku. Vynechané dávky opravíte přes **Upravit stav a dávkování**. Upozornění předem (výchozí 7 dní) je vidět jen v otevřené aplikaci.
+
+Záznamy jsou v settings.medicines, tedy v soukromé synchronizaci a v JSON zálohách. Schéma databáze se nemění.
+
+Seznam balení je v `js/medicine-catalogue-data.js`, načítá se až při otevření okna. Zdroj: SÚKL, [Databáze léčivých přípravků](https://opendata.sukl.gov.cz/katalog-otevrenych-dat/databaze-lecivych-pripravku-dlp), soubor DLP20261215.zip, [podmínky užití](https://opendata.sukl.gov.cz/podminky-uziti-otevrenych-dat). Obsahuje jen formy dávkované po kusech; balení, jejichž počet nejde jednoznačně přečíst, chybí. Aktualizace: rozbalte nový archiv mimo repozitář a spusťte `node scripts/build-medicine-catalogue.cjs <složka>`.
+
+Kontrola: `node tests/medicine-model.cjs` (výpočet, slučování) a `node tests/medicines.cjs` (okno, Playwright + Edge).
