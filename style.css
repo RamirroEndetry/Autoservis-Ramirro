@@ -1417,7 +1417,6 @@ button.stk-status { cursor: pointer; }
   .app-identity-text p { display: none; }
   .header-actions { width: 100%; }
   .header-actions .btn { flex: 1; }
-  .btn-text { display: none; }
   .page { padding: 0 16px; margin-top: 18px; gap: 18px; }
   .hero-logo { width: 58px; height: 58px; padding: 9px; }
   #hero-title { font-size: 22px; }
@@ -1893,8 +1892,8 @@ button.lamp:hover { transform: translateY(-1px); }
 .medicine-soon { color:var(--warn); background:var(--warn-soft); }
 .medicine-card .medicine-forecast { color:var(--text); }
 .medicine-refill { display:flex; flex-direction:row; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-top:14px; }
-.medicine-refill .btn { margin-bottom:5px; }
-.medicine-refill label { max-width:150px; }.medicine-refill .form-control { margin-bottom:0; }
+.medicine-refill .btn { min-height:44px; }
+.medicine-refill label { max-width:150px; margin:0; }.medicine-refill .form-control { margin-bottom:0; }
 #medicine-form .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12px; align-items:end; }
 .medicine-jump { display:none; }
 @media(max-width:760px) { .loan-layout > #medicine-form { grid-row:auto; }.medicine-jump { display:inline-flex; } }
@@ -1906,3 +1905,234 @@ button.lamp:hover { transform: translateY(-1px); }
 .medicine-results button:hover,.medicine-results button:focus-visible { background:var(--panel); }
 .medicine-results span,.medicine-results p { color:var(--text-soft); font-size:12px; }.medicine-results p { padding:12px 14px; margin:0; }
 .medicine-preview { padding:12px 14px; margin:12px 0; border:1px solid var(--border); border-radius:var(--r-md); color:var(--text); }
+
+/* ==========================================================================
+   OKNA A PŘECHODY – pohyb řídí js/motion.js, tady je vzhled a krajní stavy
+   ========================================================================== */
+
+/* Místo pro posuvník zůstává, takže stránka při otevření okna neposkočí. */
+@media (min-width: 769px) { html { scrollbar-gutter: stable; } }
+
+.modal-overlay, .modal { animation: none; }
+.modal-overlay { background: rgba(2, 3, 9, 0.68); }
+.modal-overlay.closing[hidden] { display: flex !important; pointer-events: none; }
+#confirm-modal { z-index: 210; }
+
+.modal {
+  position: relative;
+  background: linear-gradient(180deg, #151C3B, #0A0F23 420px);
+  border-color: rgba(160, 178, 255, 0.22);
+  border-radius: 24px;
+  padding: 0 28px 28px;
+  gap: 20px;
+}
+.modal-narrow { max-width: 500px; }
+
+/* Hlavička okna drží nahoře, aby šlo okno kdykoli zavřít. */
+.modal-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 -28px;
+  padding: 18px 20px 16px 28px;
+  background: #151C3B;
+  border-radius: 23px 23px 0 0;
+}
+.modal-head h3 { font-size: 26px; gap: 14px; }
+.modal-head h3 i {
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  flex: none;
+  border-radius: 13px;
+  color: var(--glow);
+  font-size: 18px;
+  background: radial-gradient(circle at 50% 30%, #2A3260, #0B1028);
+  border: 1px solid var(--border-strong);
+}
+.modal-head h3 + .muted-note { margin: 2px 0 0 56px; }
+.modal-close {
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--text-soft);
+  background: rgba(160, 178, 255, 0.08);
+  transition: background 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+.modal-close:hover { color: var(--text); background: rgba(160, 178, 255, 0.18); }
+.modal-close:active { transform: scale(0.9); }
+
+/* Světlo v barvě stroje jednou přejede po horní hraně, jako na přístrojovém štítu. */
+.modal::before {
+  content: "";
+  position: absolute;
+  z-index: 21;
+  left: 24px; right: 24px; top: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), #fff, var(--accent), transparent) no-repeat 220% 0 / 45% 100%;
+  pointer-events: none;
+}
+@keyframes modalEdge { from { background-position: -80% 0; } to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .modal-overlay:not([hidden]) > .modal::before { animation: modalEdge 1s cubic-bezier(0.4, 0, 0.2, 1) 0.25s both; }
+}
+
+/* ------------------------------ Ovládání ------------------------------ */
+
+.full, .short { white-space: nowrap; }
+.short { display: none; }
+
+.btn:active, .btn:hover:active { transform: scale(0.96); }
+.tab, .switch-item, .brand-card, .lamp { -webkit-tap-highlight-color: transparent; }
+.switch-item:active, .brand-card:active { transform: scale(0.98); }
+
+select.form-control {
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23A6B0CE' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+}
+
+/* Přepínač místo zaškrtávátka u voleb, které platí hned. */
+.switch-row { flex-wrap: nowrap; align-items: center; flex-direction: row-reverse; justify-content: space-between; gap: 20px; padding: 16px 18px; }
+:is(.switch-row input, .auto-sum-toggle input, #srv-payment-enabled) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 46px; height: 27px;
+  margin: 0;
+  flex: none;
+  border-radius: 999px;
+  background: rgba(160, 178, 255, 0.18);
+  cursor: pointer;
+  transition: background 0.22s var(--ease);
+}
+:is(.switch-row input, .auto-sum-toggle input, #srv-payment-enabled)::before {
+  content: "";
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 21px; height: 21px;
+  border-radius: 50%;
+  background: #F3F5FF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.26s var(--ease), width 0.16s var(--ease);
+}
+:is(.switch-row input, .auto-sum-toggle input, #srv-payment-enabled):checked { background: var(--ok); }
+:is(.switch-row input, .auto-sum-toggle input, #srv-payment-enabled):checked::before { transform: translateX(19px); }
+.auto-sum-toggle input { width: 34px; height: 20px; }
+.auto-sum-toggle input::before { width: 14px; height: 14px; }
+.auto-sum-toggle input:checked::before { transform: translateX(14px); }
+
+/* ------------------------- Záložky a vozidla -------------------------- */
+
+.tab::after { transform: none; transform-origin: 0 0; opacity: 0; transition: none; }
+.tab.active::after { opacity: 1; }
+@keyframes panelIn { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 14px)); } to { opacity: 1; transform: none; } }
+.tab-panel.active { animation-duration: 0.32s; }
+
+.switch-item { position: relative; isolation: isolate; }
+.switch-item.active { background: var(--panel); border-color: var(--border); box-shadow: none; }
+.switch-item.active::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  transform-origin: 0 0;
+  border: 1px solid var(--accent-border);
+  border-radius: inherit;
+  background: var(--panel-2);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+@keyframes unfold { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .acc-item.open .acc-body { animation: unfold 0.28s var(--ease); }
+}
+
+/* ------------------------------- Garáž -------------------------------- */
+
+.garage-card { border-radius: 16px; transition: border-color 0.2s var(--ease), background 0.2s var(--ease); }
+/* Bez pevné buňky by čtvercové logo přerostlo rámeček. */
+.garage-logo { width: 92px; height: 58px; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border-radius: 12px; }
+.garage-logo img { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.garage-info { gap: 3px; }
+.garage-info > strong { font: 600 18px/1.25 var(--font-head); }
+.garage-info > span:empty { display: none; }
+.garage-info > .pill { align-self: flex-start; margin: 2px 0; }
+.garage-info > .stk-countdown { margin: 2px 0; }
+.garage-actions .btn { min-height: 38px; min-width: 38px; }
+
+/* ------------------------------- Prášky ------------------------------- */
+
+.medicine-level { height: 6px; margin: 12px 0 4px; border-radius: 999px; background: rgba(160, 178, 255, 0.13); overflow: hidden; }
+.medicine-level i { display: block; height: 100%; border-radius: inherit; background: var(--ok); }
+.medicine-level.is-soon i { background: var(--warn); }
+.medicine-level.is-out i { background: var(--danger); }
+#medicine-form, #loan-form, #client-form { scroll-margin-top: 90px; }
+
+/* ------------------------------ Velikosti ----------------------------- */
+
+@media (max-width: 1180px) {
+  .full { display: none; }
+  .short { display: inline; }
+  .app-identity-text p { display: none; }
+}
+
+.dock { display: none; }
+
+@media (max-width: 768px) {
+  body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .header-inner { flex-wrap: nowrap; }
+  .header-actions { width: auto; }
+  .header-actions .btn { flex: none; min-width: 44px; min-height: 44px; }
+
+  .dock:not([hidden]) {
+    position: fixed;
+    z-index: 70;
+    left: 10px; right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
+    background: rgba(11, 16, 36, 0.94);
+    box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.9);
+  }
+  .dock .btn {
+    position: relative;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 56px;
+    padding: 8px 2px;
+    border-color: transparent;
+    border-radius: 18px;
+    font-size: 12px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .dock .btn i { font-size: 18px; }
+  .dock .btn-ghost { color: var(--text-soft); }
+  .dock .btn-ghost i { color: var(--text); }
+  .dock .medicine-badge { position: absolute; top: 2px; left: calc(50% + 4px); margin: 0; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; }
+  .toast-area { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* Okno vyjede zdola; krátké sedí dole, dlouhé se posouvá celé. */
+  .modal-overlay { padding: 40px 0 0; overflow-x: hidden; }
+  .modal { margin-top: auto; max-width: none; width: 100%; padding: 0 18px calc(26px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; border-width: 1px 0 0; }
+  .modal-head { margin: 0 -18px; padding: 16px 14px 14px 18px; border-radius: 25px 25px 0 0; }
+  .modal-head h3 { font-size: 23px; }
+  .garage-actions { justify-content: flex-start; }
+
+  #medicine-summary { grid-template-columns: 1fr 1fr; margin: 4px 0; }
+  #medicine-summary > :first-child { grid-column: 1 / -1; }
+
+  .cloud-bar { gap: 8px; padding: 10px 16px; }
+  .cloud-bar #sync-status { flex-basis: 100%; }
+  .cloud-bar .btn { flex: 1 1 auto; padding: 8px 8px; }
+}
+
+@media print { .dock { display: none !important; } }

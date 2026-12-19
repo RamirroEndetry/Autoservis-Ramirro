@@ -63,7 +63,7 @@ await page.evaluate(()=>document.getElementById('toast-area').replaceChildren())
 assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#medicines-modal .modal').scrollWidth<=document.querySelector('#medicines-modal .modal').clientWidth),true);
 await page.evaluate(()=>document.getElementById('medicines-modal').scrollTop=0);await page.screenshot({path:'tests/medicines-mobile.png'});
 await page.locator('#medicine-jump').click();await page.screenshot({path:'tests/medicines-mobile-form.png'});
-await page.locator('.medicine-card',{hasText:'Vitamín'}).locator('[data-medicine-delete]').click();assert.equal(await page.locator('.medicine-card').count(),1);
+await page.locator('.medicine-card',{hasText:'Vitamín'}).locator('[data-medicine-delete]').click();assert.equal(await page.locator('.medicine-card').count(),2);await page.locator('#confirm-ok').click();assert.equal(await page.locator('.medicine-card').count(),1);
 await page.reload();assert.equal(await page.evaluate(()=>MedicineBook.all().length),1);
 assert.deepEqual(errors,[]);console.log('Medicines window: SÚKL search, packs, manual entry, countdown, refills, edits, warnings, backup, reload and mobile passed.');
 }finally{await browser.close();}

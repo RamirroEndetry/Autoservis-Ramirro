@@ -2,6 +2,7 @@
    synchronization and JSON backups carry them. Arithmetic is in medicine-model.js. */
 const MedicineBook = {
   fields:['id','name','unit','packSize','stock','date','timesPerDay','perDose','everyDays','notes'],
+  levels:new Map(),
   el(id) { return document.getElementById('medicine-' + id); },
   all() { return VehicleStorage.getSettings().medicines || []; },
   get(id) {
@@ -137,12 +138,15 @@ const MedicineBook = {
     if (!s.daysLeft) return 'Zásoba stačila do ' + Utils.fmtDate(s.lastDate) + '.';
     return (s.partial ? 'Poslední celá denní dávka: ' : 'Poslední dávka: ') + Utils.fmtDate(s.lastDate) + ' (vystačí na ' + this.days(s.daysLeft) + ')';
   },
+  // Share of the last known supply, so a refill fills the gauge again.
+  level(m, s) { return Math.round(100 * s.remaining / (Math.max(m.stock, m.packSize) || 1)); },
   card(m, s) {
     const e = Utils.esc, today = Utils.today(), soon = s.daysLeft <= this.warnDays();
     const pill = !s.daysLeft ? 'Došlo' : soon ? 'Dojde za ' + this.days(s.daysLeft) : 'V zásobě';
     const next = s.nextDate === today ? 'včetně dnešní dávky' : 'další dávka ' + Utils.fmtDate(s.nextDate);
     return `<article class="loan-card medicine-card"><div class="loan-card-heading"><h4>${e(m.name)}</h4><span class="pill ${!s.daysLeft ? 'loan-overdue' : soon ? 'medicine-soon' : 'pill-active'}">${pill}</span></div>
       <p>${e(MedicineModel.dosing(m))}</p><strong class="loan-balance">${e(MedicineModel.amount(s.remaining, m.unit))} <small>zbývá${s.daysLeft ? ', ' + next : ''}</small></strong>
+      <div class="medicine-level ${!s.daysLeft ? 'is-out' : soon ? 'is-soon' : ''}" aria-hidden="true"><i data-medicine-level="${e(m.id)}" style="width:${this.level(m, s)}%"></i></div>
       <p class="medicine-forecast">${this.forecast(m)}</p>${m.notes ? `<p class="loan-note">${e(m.notes)}</p>` : ''}
       <form class="medicine-refill" data-medicine-refill="${e(m.id)}"><label>Nové balení, kusů<input class="form-control" name="count" inputmode="decimal" required value="${m.packSize ? MedicineModel.number(m.packSize) : ''}"></label><button class="btn btn-primary btn-sm">Přidat balení</button></form>
       <div class="loan-actions"><button type="button" class="btn btn-ghost btn-sm" data-medicine-edit="${e(m.id)}">Upravit stav a dávkování</button><button type="button" class="btn btn-ghost btn-sm" data-medicine-delete="${e(m.id)}">Smazat</button></div></article>`;
@@ -154,6 +158,11 @@ const MedicineBook = {
     const ending = list.filter(x => x.s.daysLeft <= warn).length, next = list.find(x => x.s.daysLeft), out = list.filter(x => !x.s.daysLeft).length;
     this.el('summary').innerHTML = `<div><span>Nejdřív dojde</span><strong>${next ? Utils.fmtDate(next.s.lastDate) : '—'}</strong><span>${next ? Utils.esc(next.m.name) : 'Žádný lék v zásobě'}</span></div><div><span>Dojde do ${warn} ${warn === 1 ? 'dne' : 'dnů'}</span><strong>${ending - out}</strong></div><div><span>Už došlo</span><strong>${out}</strong></div>`;
     this.el('list').innerHTML = list.map(x => this.card(x.m, x.s)).join('') || '<div class="loan-empty"><h4>Zatím tu není žádný lék</h4><p>První přidáte ve formuláři. Začněte psát název a balení se nabídne.</p></div>';
+    for (const x of list) {
+      const level = this.level(x.m, x.s);
+      Motion.grow(this.el('list').querySelector(`[data-medicine-level="${CSS.escape(x.m.id)}"]`), this.levels.get(x.m.id) || 0, level);
+      this.levels.set(x.m.id, level);
+    }
     if (document.activeElement !== this.el('warn')) this.el('warn').value = warn;
     const badge = document.getElementById('medicines-count');
     badge.hidden = !ending; badge.textContent = ending;
@@ -161,6 +170,7 @@ const MedicineBook = {
   },
   open() {
     this.previousDraft = CloudGarage.draft;
+    this.levels.clear();
     this.reset(); this.render(); this.loadCatalogue();
     UI.closeHandlers['medicines-modal'] = () => { CloudGarage.draft = !!this.previousDraft; };
     UI.openModal('medicines-modal');
@@ -175,7 +185,7 @@ const MedicineBook = {
     const modal = document.createElement('div');
     modal.id = 'medicines-modal'; modal.className = 'modal-overlay'; modal.hidden = true;
     modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'medicines-title');
-    modal.innerHTML = `<div class="modal loan-modal"><div class="modal-head"><div><h3 id="medicines-title">Prášky</h3><p class="muted-note">Kolik jich zbývá a kdy dojdou.</p></div><button type="button" class="modal-close" data-close="medicines-modal" aria-label="Zavřít">&times;</button></div>
+    modal.innerHTML = `<div class="modal loan-modal"><div class="modal-head"><div><h3 id="medicines-title"><i class="fa-solid fa-pills" aria-hidden="true"></i> Prášky</h3><p class="muted-note">Kolik jich zbývá a kdy dojdou.</p></div><button type="button" class="modal-close" data-close="medicines-modal" aria-label="Zavřít">&times;</button></div>
       <div id="medicine-summary" class="loan-summary"></div><div class="loan-layout"><section><button type="button" id="medicine-jump" class="btn btn-primary medicine-jump">Přidat lék</button><div id="medicine-list"></div><label class="medicine-warn">Upozornit předem (dní)<input id="medicine-warn" class="form-control" type="number" min="0" max="90" step="1"></label></section>
       <form id="medicine-form" autocomplete="off" novalidate><h4 id="medicine-editor-title">Nový lék</h4><input id="medicine-id" type="hidden">
       <div class="field medicine-name"><label for="medicine-name">Název léku *</label><input class="form-control" id="medicine-name" maxlength="200" placeholder="Třeba Paralen 500" role="combobox" aria-expanded="false" aria-controls="medicine-results" aria-autocomplete="list"><div id="medicine-results" class="medicine-results" hidden></div></div>
@@ -236,9 +246,10 @@ const MedicineBook = {
       if (medicinePick) { CloudGarage.draft = true; this.pick(this.shown[medicinePick]); return; }
       this.attempt(() => {
         if (medicineEdit) { this.edit(medicineEdit); return; }
-        if (!confirm('Smazat lék ' + this.get(medicineDelete).name + '?')) return;
-        this.write(this.all().filter(m => m.id !== medicineDelete));
-        if (this.el('id').value === medicineDelete) this.reset();
+        UI.confirm({title:'Smazat lék', text:'Smazat lék ' + this.get(medicineDelete).name + ' z přehledu?', confirmLabel:'Smazat lék'}).then(yes => yes && this.attempt(() => {
+          this.write(this.all().filter(m => m.id !== medicineDelete));
+          if (this.el('id').value === medicineDelete) this.reset();
+        }));
       });
     });
   }

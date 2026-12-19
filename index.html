@@ -65,16 +65,16 @@
       </div>
 
       <nav class="header-actions" aria-label="Hlavní akce">
-        <button type="button" id="medicines-btn" class="btn btn-ghost">Prášky<span id="medicines-count" class="medicine-badge" hidden></span></button>
-        <button type="button" id="loans-btn" class="btn btn-ghost">Deník půjček</button>
-        <button type="button" id="clients-btn" class="btn btn-ghost">Klienti a úhrady</button>
+        <button type="button" id="medicines-btn" class="btn btn-ghost"><i class="fa-solid fa-pills" aria-hidden="true"></i><span>Prášky</span><span id="medicines-count" class="medicine-badge" hidden></span></button>
+        <button type="button" id="loans-btn" class="btn btn-ghost"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i><span class="full">Deník půjček</span><span class="short">Půjčky</span></button>
+        <button type="button" id="clients-btn" class="btn btn-ghost"><i class="fa-solid fa-users" aria-hidden="true"></i><span class="full">Klienti a úhrady</span><span class="short">Klienti</span></button>
         <button type="button" id="garage-btn" class="btn btn-ghost">
           <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
           <span id="garage-btn-label">Garáž</span>
         </button>
         <button type="button" id="add-vehicle-btn" class="btn btn-primary">
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
-          <span class="btn-text">Přidat stroj</span>
+          <span class="full">Přidat stroj</span><span class="short">Přidat</span>
         </button>
         <button type="button" id="backup-btn" class="btn btn-icon" title="Záloha a obnova dat" aria-label="Záloha a obnova dat">
           <i class="fa-solid fa-database" aria-hidden="true"></i>
@@ -85,6 +85,8 @@
       </nav>
     </div>
   </header>
+
+  <nav id="dock" class="dock" aria-label="Hlavní tlačítka" hidden></nav>
 
   <main class="page" id="main">
 
@@ -439,7 +441,7 @@
   <div class="modal-overlay" id="vehicle-modal" role="dialog" aria-modal="true" aria-labelledby="vehicle-modal-title" hidden>
     <div class="modal">
       <div class="modal-head">
-        <h3 id="vehicle-modal-title">Přidat stroj</h3>
+        <h3><i class="fa-solid fa-car-side" aria-hidden="true"></i> <span id="vehicle-modal-title">Přidat stroj</span></h3>
         <button type="button" class="modal-close" data-close="vehicle-modal" aria-label="Zavřít">&times;</button>
       </div>
 
@@ -610,7 +612,7 @@
 
   <div class="modal-overlay" id="clients-modal" role="dialog" aria-modal="true" aria-labelledby="clients-title" hidden>
     <div class="modal">
-      <div class="modal-head"><h3 id="clients-title">Klienti a úhrady</h3><button type="button" class="modal-close" data-close="clients-modal" aria-label="Zavřít">&times;</button></div>
+      <div class="modal-head"><h3 id="clients-title"><i class="fa-solid fa-users" aria-hidden="true"></i> Klienti a úhrady</h3><button type="button" class="modal-close" data-close="clients-modal" aria-label="Zavřít">&times;</button></div>
       <div class="field"><label for="clients-search">Hledat klienta nebo vozidlo</label><input type="search" id="clients-search" class="form-control" placeholder="Jméno, telefon, e-mail, SPZ nebo VIN"></div>
       <h4>Čekající úhrady</h4><p id="receivable-summary"></p><div id="receivable-list"></div>
       <h4>Karty klientů</h4><div id="clients-list"></div>
@@ -653,6 +655,7 @@
   <script src="js/catalogue-data.js"></script>
   <script src="js/engine-catalogue-data.js"></script>
   <script src="js/engine-catalogue.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/payment.js"></script>

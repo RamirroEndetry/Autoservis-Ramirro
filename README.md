@@ -100,6 +100,12 @@ Půjčky jsou součástí settings.loans, soukromé synchronizace a JSON záloh.
 
 Kontrola: `node tests/loans.cjs` (Playwright + Edge) ověřuje formulář, haléře, splátky, nezávislé dekódování QR, soukromé poznámky, zálohy, konflikty synchronizace a mobilní šířku.
 
+## Okna a animace
+
+Okno vyroste z tlačítka, na které jste klikli, a při zavření se do něj vrátí; na mobilu vyjede zdola. Pohyb řídí `js/motion.js` bez externích knihoven. Zavření platí okamžitě, animace je jen vizuální. Při systémově omezených animacích se okna pouze krátce prolnou. Do šířky 768 px jsou hlavní tlačítka ve spodní liště.
+
+Kontrola: `node tests/motion.cjs` (Playwright + Edge).
+
 ## Prášky
 
 Tlačítko **Prášky** v horní liště ukazuje, kolik kusů léku zbývá a kdy dojde. Název vyberte ze seznamu SÚKL nebo zadejte ručně (doplňky stravy v seznamu nejsou). Dávkuje se počtem dávek denně, kusy na dávku po čtvrtinách a intervalem ve dnech. Zásoba se odečítá sama; „zbývá“ je stav před dnešní dávkou. Nové balení se přičte ke zbytku. Vynechané dávky opravíte přes **Upravit stav a dávkování**. Upozornění předem (výchozí 7 dní) je vidět jen v otevřené aplikaci.

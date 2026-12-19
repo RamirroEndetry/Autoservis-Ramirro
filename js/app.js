@@ -157,8 +157,9 @@ const UI = {
     UI.openStack.push({ id: id, lastFocus: document.activeElement });
     el.hidden = false;
     document.body.classList.add("modal-open");
+    Motion.opened(el);
     const focusable = el.querySelector("input:not([type=hidden]):not([hidden]), select, textarea, button");
-    if (focusable) setTimeout(() => focusable.focus(), 30);
+    if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 30);
   },
 
   closeModal(id) {
@@ -166,7 +167,9 @@ const UI = {
     if (id === 'vehicle-modal' && typeof CloudGarage !== 'undefined') CloudGarage.draft = !!CloudGarage.beforeVehicleDraft;
     const el = document.getElementById(id);
     if (!el) return;
+    const wasOpen = !el.hidden;
     el.hidden = true;
+    if (wasOpen) Motion.closed(el);
 
     // Umožní dialogům uklidit po sobě bez ohledu na to, čím byly zavřeny.
     if (UI.closeHandlers[id]) {
@@ -178,7 +181,7 @@ const UI = {
     const index = UI.openStack.map(s => s.id).lastIndexOf(id);
     if (index >= 0) {
       const entry = UI.openStack.splice(index, 1)[0];
-      if (entry.lastFocus && entry.lastFocus.focus) entry.lastFocus.focus();
+      if (entry.lastFocus && entry.lastFocus.focus) entry.lastFocus.focus({ preventScroll: true });
     }
     if (UI.openStack.length === 0) document.body.classList.remove("modal-open");
   },
@@ -1160,6 +1163,7 @@ class App {
     // Public builds never seed private data; existing browser records stay intact.
     VehicleStorage.markInitialized();
     VehicleStorage.migrate();
+    Motion.init();
     this.bindGlobal();
     this.bindHeader();
     this.bindVehicleModal();
@@ -1392,6 +1396,8 @@ class App {
     if (vehicles.length < 2) { nav.innerHTML = ""; return; }
 
     const activeId = this.vehicle ? this.vehicle.id : null;
+    const previous = nav.querySelector(".switch-item.active");
+    const previousRect = previous && previous.dataset.switch !== activeId ? previous.getBoundingClientRect() : null;
     const statusText = { overdue: "něco je po termínu", soon: "blíží se termín", ok: "v pořádku" };
     nav.innerHTML = vehicles.map(v => {
       const brand = VehicleCatalog.brand(v.brand);
@@ -1408,6 +1414,7 @@ class App {
           '<span class="switch-dot dot-' + status + '" title="' + statusText[status] + '"><span class="sr-only">' + statusText[status] + "</span></span>" +
         "</button>";
     }).join("");
+    Motion.glide(previousRect, nav.querySelector(".switch-item.active"), "::before");
 
     nav.querySelectorAll("[data-switch]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2345,7 +2352,14 @@ class App {
   /* ---------------------------- Záložky ------------------------------- */
 
   static switchTab(name) {
-    Utils.$$(".tab").forEach(tab => {
+    const tabs = Utils.$$(".tab");
+    const before = tabs.findIndex(tab => tab.classList.contains("active"));
+    const after = tabs.findIndex(tab => tab.dataset.tab === name);
+    if (before !== after && before >= 0 && after >= 0) {
+      document.getElementById("workspace").style.setProperty("--dir", after > before ? "1" : "-1");
+      Motion.glide(tabs[before].getBoundingClientRect(), tabs[after], "::after");
+    }
+    tabs.forEach(tab => {
       const active = tab.dataset.tab === name;
       tab.classList.toggle("active", active);
       tab.setAttribute("aria-selected", String(active));
