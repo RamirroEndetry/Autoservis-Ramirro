@@ -24,3 +24,6 @@ const changed=S.clone(lc);changed.settings.clients[0].name='Changed';
 const changedAgain=S.clone(lc);changedAgain.settings.clients[0].name='Other';
 assert.deepEqual(S.merge(lc,changed,changedAgain).conflicts,['clients:a']);
 console.log('Three-way merge: independent changes, conflicting edits/deletes, idempotency, references and ID validation passed.');
+const logged=list=>({vehicles:[{id:'car',odometerReadings:list}],services:[],settings:{}});
+assert.ok(S.validate(logged([{date:'2026-12-01',km:100},{date:'2026-12-02',km:110}])));
+for(const bad of [{},[null],[{date:'1. 12. 2026',km:100}],[{date:'2026-12-01',km:0}],[{date:'2026-12-01',km:1.5}],[{date:'2026-12-01',km:100},{date:'2026-12-01',km:110}]])assert.throws(()=>S.validate(logged(bad)));

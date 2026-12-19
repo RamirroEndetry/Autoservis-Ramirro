@@ -17,6 +17,9 @@ const GarageSync = {
         ids.add(row.id);
       }
     }
+    for (const {odometerReadings:list} of data.vehicles) {
+      if (list !== undefined && (!Array.isArray(list) || new Set(list.map(r => r?.date)).size !== list.length || !list.every(r => r && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && Number.isSafeInteger(r.km) && r.km > 0))) throw new Error('Neplatný odečet tachometru.');
+    }
     if (data.settings.loans !== undefined) {
       if (!Array.isArray(data.settings.loans)) throw new Error('Neplatný deník půjček.');
       const ids = new Set();

@@ -158,7 +158,7 @@ const UI = {
     el.hidden = false;
     document.body.classList.add("modal-open");
     Motion.opened(el);
-    const focusable = el.querySelector("input:not([type=hidden]):not([hidden]), select, textarea, button");
+    const focusable = el.querySelector("[data-autofocus]") || el.querySelector("input:not([type=hidden]):not([hidden]), select, textarea, button");
     if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 30);
   },
 
@@ -1164,6 +1164,7 @@ class App {
     VehicleStorage.markInitialized();
     VehicleStorage.migrate();
     Motion.init();
+    OdometerLog.init();
     this.bindGlobal();
     this.bindHeader();
     this.bindVehicleModal();
@@ -1294,6 +1295,7 @@ class App {
     document.getElementById("tab-history-count").textContent = String(this.records.length);
 
     this.renderOdometer(v.mileage);
+    OdometerLog.renderHero(v, this.records);
     this.renderGauges();
   }
 
@@ -1502,6 +1504,7 @@ class App {
       const last = this.findLastRecordWithItem(plan.itemId);
       const entry = {
         type: "service",
+        itemId: plan.itemId,
         icon: VehicleCatalog.categoryIcon((VehicleCatalog.findItem(plan.itemId) || {}).categoryId),
         label: plan.label,
         interval: this.formatInterval(plan),
@@ -2110,7 +2113,7 @@ class App {
     if (!hint || !this.vehicle) return;
     const last = this.records[0];
     const current = Utils.num(this.vehicle.mileage);
-    hint.textContent = last
+    hint.textContent = last && Utils.num(last.mileage) >= current
       ? "Poslední zapsaný stav: " + Utils.km(last.mileage)
       : "Aktuální stav vozidla: " + Utils.km(current);
 
@@ -2389,6 +2392,7 @@ class App {
     this.fillEngineSelect(isEdit ? vehicle.engineName : null);
 
     document.getElementById("veh-mileage").value = isEdit ? (vehicle.mileage || "") : "";
+    document.getElementById("veh-track-km").checked = isEdit && OdometerLog.enabled(vehicle);
     document.getElementById("veh-nickname").value = isEdit ? (vehicle.nickname || "") : "";
     document.getElementById("veh-spz").value = isEdit ? (vehicle.spz || "") : "";
     document.getElementById("veh-vin").value = isEdit ? (vehicle.vin || "") : "";
@@ -2596,6 +2600,10 @@ class App {
 
     vehicle.clientId = document.getElementById('veh-client').value;
     vehicle.ownership = document.getElementById('veh-ownership').value;
+    vehicle.trackKm = document.getElementById('veh-track-km').checked;
+    // An unchanged mileage must not turn a logged state into the fixed starting one.
+    const before = id && VehicleStorage.getVehicle(id);
+    if (before && before.baseMileage !== undefined && Utils.num(before.mileage) === mileage) vehicle.baseMileage = before.baseMileage;
     const saved = VehicleStorage.saveVehicle(vehicle);
     VehicleStorage.syncVehicleMileage(saved.id);
     if (!id) VehicleStorage.setActiveVehicleId(saved.id);

@@ -106,6 +106,12 @@ Okno vyroste z tlačítka, na které jste klikli, a při zavření se do něj vr
 
 Kontrola: `node tests/motion.cjs` (Playwright + Edge).
 
+## Průběžný stav tachometru
+
+U vlastních vozů Yamaha X-Max, Honda CBF a Audi A3 je pod tachometrem tlačítko **Zapsat stav km**. Uloží jen kilometry a datum, posune tachometr a přepočítá výměnu oleje i ostatní intervaly. U dalších vozů se zapíná v **Upravit stroj → Průběžný zápis km**. Na jeden den připadá jeden stav, nový ho přepíše. Odečty jsou uložené u vozidla (`odometerReadings`), takže jsou v synchronizaci i záloze.
+
+Kontrola: `node tests/odometer.cjs` (Playwright + Edge).
+
 ## Prášky
 
 Tlačítko **Prášky** v horní liště ukazuje, kolik kusů léku zbývá a kdy dojde. Název vyberte ze seznamu SÚKL nebo zadejte ručně (doplňky stravy v seznamu nejsou). Dávkuje se počtem dávek denně, kusy na dávku po čtvrtinách a intervalem ve dnech. Zásoba se odečítá sama; „zbývá“ je stav před dnešní dávkou. Nové balení se přičte ke zbytku. Vynechané dávky opravíte přes **Upravit stav a dávkování**. Upozornění předem (výchozí 7 dní) je vidět jen v otevřené aplikaci.

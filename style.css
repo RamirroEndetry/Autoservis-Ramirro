@@ -2136,3 +2136,23 @@ select.form-control {
 }
 
 @media print { .dock { display: none !important; } }
+
+/* ------------------------- Stav tachometru ---------------------------- */
+
+.odo-entry:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+.odo-entry small { color: var(--text-dim); font-size: 13px; }
+.odo-oil:not([hidden]) { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: rgba(160, 178, 255, 0.05); color: var(--text-soft); }
+.odo-oil > i { font-size: 20px; }
+.odo-oil span { display: flex; flex-direction: column; gap: 2px; }
+.odo-oil strong { color: var(--text); }
+.odo-oil small { font-size: 13.5px; }
+.odo-oil-ok > i { color: var(--ok); }
+.odo-oil-soon > i { color: var(--warn); }
+.odo-oil-overdue > i { color: var(--danger); }
+#odo-form { gap: 14px; }
+#odo-hint { min-height: 2.9em; margin: 0; font-size: 13.5px; }
+#odo-history h4 { margin: 0 0 8px; }
+.odo-list { list-style: none; margin: 0; padding: 0; max-height: 250px; overflow-y: auto; }
+.odo-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 14px; padding: 8px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.odo-list li span { color: var(--text-soft); }
+.odo-list .btn { min-width: 38px; min-height: 38px; }

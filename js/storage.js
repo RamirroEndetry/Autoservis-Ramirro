@@ -229,7 +229,7 @@ class VehicleStorage {
   }
 
   /**
-   * Tachometr vozidla = nejvyšší hodnota ze servisních záznamů,
+   * Tachometr vozidla = nejvyšší hodnota ze servisních záznamů a průběžných odečtů,
    * nejméně však ručně zadaný počáteční nájezd.
    */
   static syncVehicleMileage(vehicleId) {
@@ -242,7 +242,7 @@ class VehicleStorage {
     const records = this.getServicesForVehicle(vehicleId);
     const maxFromRecords = records.reduce((max, r) => Math.max(max, parseInt(r.mileage || 0, 10)), 0);
     const base = parseInt(vehicle.baseMileage || 0, 10);
-    const next = Math.max(maxFromRecords, base);
+    const next = (vehicle.odometerReadings || []).reduce((max, r) => Math.max(max, r.km), Math.max(maxFromRecords, base));
 
     if (next !== parseInt(vehicle.mileage || 0, 10)) {
       vehicle.mileage = next;

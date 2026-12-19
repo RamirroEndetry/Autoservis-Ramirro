@@ -139,6 +139,10 @@
 
         <div class="cluster-center">
           <div id="odometer" class="odometer" role="img" aria-label="Tachometr"></div>
+          <div id="odo-entry" class="odo-entry" hidden>
+            <button type="button" id="odo-btn" class="btn btn-ghost btn-sm"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Zapsat stav km</button>
+            <small id="odo-last"></small>
+          </div>
           <div class="cluster-meta">
             <span title="Registrační značka"><i class="fa-solid fa-id-card" aria-hidden="true"></i> <strong id="hero-spz">—</strong></span>
             <span title="VIN nebo číslo rámu"><i class="fa-solid fa-barcode" aria-hidden="true"></i> <strong id="hero-vin">—</strong></span>
@@ -507,6 +511,14 @@
           </div>
         </div>
 
+        <label class="switch-row">
+          <input type="checkbox" id="veh-track-km">
+          <span>
+            <strong>Průběžný zápis km</strong>
+            <small>Pod tachometrem se ukáže tlačítko, kterým zapíšete jen kilometry a datum.</small>
+          </span>
+        </label>
+
         <details class="details-block">
           <summary>Doklady a lhůty (nepovinné)</summary>
           <div class="grid-4" id="documents-fields"></div>
@@ -517,6 +529,29 @@
           <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Uložit stroj</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ===================== MODÁL: STAV TACHOMETRU ======================== -->
+  <div class="modal-overlay" id="odometer-modal" role="dialog" aria-modal="true" aria-labelledby="odo-title" hidden>
+    <div class="modal modal-narrow">
+      <div class="modal-head">
+        <div><h3 id="odo-title"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i> Stav tachometru</h3><p id="odo-vehicle" class="muted-note"></p></div>
+        <button type="button" class="modal-close" data-close="odometer-modal" aria-label="Zavřít">&times;</button>
+      </div>
+      <div id="odo-oil" class="odo-oil"></div>
+      <form id="odo-form" novalidate>
+        <div class="grid-2">
+          <div class="field"><label for="odo-km">Stav tachometru (km)</label><input type="number" id="odo-km" data-autofocus class="form-control" min="1" step="1" inputmode="numeric" aria-describedby="odo-hint"></div>
+          <div class="field"><label for="odo-date">Datum odečtu</label><input type="date" id="odo-date" class="form-control"></div>
+        </div>
+        <p id="odo-hint" class="field-hint" role="status"></p>
+        <button type="submit" class="btn btn-primary">Uložit stav</button>
+      </form>
+      <div id="odo-history" hidden>
+        <h4>Zapsané stavy</h4>
+        <ul id="odo-list" class="odo-list"></ul>
+      </div>
     </div>
   </div>
 
@@ -646,6 +681,7 @@
   </div>
   <script src="js/vendor/supabase.js"></script>
   <script src="js/cloud-config.js"></script>
+  <script src="js/odometer.js"></script>
   <script src="js/medicine-model.js"></script>
   <script src="js/sync-model.js"></script>
   <script src="js/aurora-login.js"></script>
